@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habits · Key generator</title>
+<style>
+body{margin:0;background:#05070d;color:#e8ecf8;font:15px/1.5 system-ui,sans-serif;padding:20px;max-width:720px;margin:auto}
+h1{font-size:20px} .card{background:#0e1320;border:1px solid #1f2740;border-radius:14px;padding:14px;margin:12px 0}
+label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8a94b4;display:block;margin-bottom:4px}
+textarea{width:100%;background:#0a0f1c;color:#e8ecf8;border:1px solid #1f2740;border-radius:10px;padding:10px;font:12px ui-monospace,monospace;min-height:70px;word-break:break-all}
+button{background:linear-gradient(90deg,#86ecff,#3d9bff);color:#04122b;font-weight:700;border:0;border-radius:10px;padding:10px 16px;font-size:14px;cursor:pointer}
+button.s{background:#16203a;color:#e8ecf8;font-weight:500;padding:6px 10px;font-size:12px;margin-top:6px}
+.warn{color:#f5b94d;font-size:13px} input{width:100%;background:#0a0f1c;color:#e8ecf8;border:1px solid #1f2740;border-radius:10px;padding:10px;font:inherit;box-sizing:border-box}
+</style></head><body>
+<h1>🔑 Habits · Key generator</h1>
+<p class="warn">Ye page tumhare browser me hi chalta hai — kuch bhi kahin upload nahi hota. PRIVATE KEY kisi ko mat dikhana, GitHub pe mat daalna. Ek baar banao aur safe jagah save kar lo.</p>
+<div class="card"><label>Tumhara worker URL (deploy ke baad milta hai)</label>
+<input id="url" placeholder="https://habits-license.tumhara-naam.workers.dev"></div>
+<button id="go">Keys banao</button>
+<div id="out" style="display:none">
+  <div class="card"><label>1) PUBLIC_KEY  → Cloudflare Variable (text)</label><textarea id="pub" readonly></textarea><button class="s" data-c="pub">Copy</button></div>
+  <div class="card"><label>2) PRIVATE_KEY  → Cloudflare Secret</label><textarea id="priv" readonly></textarea><button class="s" data-c="priv">Copy</button></div>
+  <div class="card"><label>3) GitHub pe src/lib/license-config.ts ka poora content ye karo</label><textarea id="cfg" readonly style="min-height:110px"></textarea><button class="s" data-c="cfg">Copy</button></div>
+</div>
+<p id="err" class="warn"></p>
+<script>
+const b64=(buf)=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+document.getElementById("go").onclick=async()=>{
+  const err=document.getElementById("err");err.textContent="";
+  const url=document.getElementById("url").value.trim().replace(/\/+$/,"");
+  if(!/^https:\/\/\S+$/.test(url)){err.textContent="Pehle worker URL daalo (https:// se shuru).";return}
+  try{
+    const kp=await crypto.subtle.generateKey({name:"Ed25519"},true,["sign","verify"]);
+    const priv=b64(await crypto.subtle.exportKey("pkcs8",kp.privateKey));
+    const pub=b64(await crypto.subtle.exportKey("raw",kp.publicKey));
+    document.getElementById("pub").value=pub;
+    document.getElementById("priv").value=priv;
+    document.getElementById("cfg").value=
+`export const LICENSE_SERVER_URL = "${url}";\nexport const LICENSE_PUBLIC_KEY = "${pub}";\n`;
+    document.getElementById("out").style.display="block";
+  }catch(e){err.textContent="Is browser me Ed25519 nahi chalta. Naya Chrome/Edge/Safari 17+ use karo, ya PC pe 'node worker/keygen.mjs' chalao.";}
+};
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{const t=document.getElementById(b.dataset.c).value;try{await navigator.clipboard.writeText(t);b.textContent="Copied ✓"}catch{document.getElementById(b.dataset.c).select()}});
+</script></body></html>

@@ -1,0 +1,15 @@
+name = "habits-license"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+# 1) npx wrangler d1 create habits-licenses   → jo database_id aaye wo neeche paste karo
+[[d1_databases]]
+binding = "DB"
+database_name = "habits-licenses"
+database_id = "PASTE_DATABASE_ID_HERE"
+
+[vars]
+GRACE_DAYS = "7"
+BIND_DEVICE = "1"
+# keygen.mjs ye khud bhar deta hai
+PUBLIC_KEY = ""

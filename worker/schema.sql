@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS passes (
+  id TEXT PRIMARY KEY,
+  password TEXT NOT NULL,
+  plan TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  createdAt TEXT NOT NULL,
+  activatedAt TEXT,
+  expiresAt TEXT,
+  deviceId TEXT,
+  revoked INTEGER NOT NULL DEFAULT 0,
+  lastCheckAt TEXT
+);
+CREATE TABLE IF NOT EXISTS fails (
+  k TEXT PRIMARY KEY,
+  n INTEGER NOT NULL,
+  resetAt INTEGER NOT NULL
+);
